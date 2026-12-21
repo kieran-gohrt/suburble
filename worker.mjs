@@ -13,6 +13,14 @@ function target(key,type){
  return shuffle(a,rng('perth3-'+type+'-'+Math.floor(i/a.length)))[(i%a.length+a.length)%a.length]}
 const clean=s=>s.trim().replace(/\s+/g,' ')
 const playerID=s=>clean(s).toLowerCase()
+
+const roster=['Greg','Kez','Ben','Will']
+function choicesFor(day){
+ const answer=target(day,'street'),rand=rng('ten-'+day)
+ const others=shuffle(places.map(p=>p[0]).filter(n=>n!==answer),rand).slice(0,9)
+ return [...others,answer].sort()
+}
+
 function reply(data,status=200){return Response.json(data,{status,headers:{'Cache-Control':'no-store'}})}
 const fail=(error,status=400)=>reply({error},status)
 function km(a,b){
@@ -21,25 +29,31 @@ function km(a,b){
 }
 export default {async fetch(req,env){
  if(new URL(req.url).pathname!='/api/game'||req.method!=='POST')return fail('Unknown route',404)
- if(!env.OFFICE_KEY||!env.DB)return fail('Set the OFFICE_KEY secret and DB binding in Cloudflare.',503)
- if(req.headers.get('Authorization')!=='Bearer '+env.OFFICE_KEY)return fail('Enter the office code.',401)
+ if(!env.DB)return fail('Check the DB binding in Cloudflare.',503)
+ if(!req.headers.get('Content-Type')?.startsWith('application/json'))return fail('JSON required.',415)
+ if(req.headers.get('Origin')&&req.headers.get('Origin')!==new URL(req.url).origin)return fail('Use the game website.',403)
  try{
  const db=env.DB,day=today(),answer=target(day,'street'),b=await req.json()
  await db.prepare('CREATE TABLE IF NOT EXISTS office_days(day TEXT PRIMARY KEY, rev INTEGER, body TEXT)').run()
  const row=await db.prepare('SELECT rev,body FROM office_days WHERE day=?').bind(day).first()
  const rev=row?.rev||0,s=row?JSON.parse(row.body):{closed:false,votes:[],answer}
- if(b.action==='backup')return reply({days:(await db.prepare('SELECT day,body FROM office_days ORDER BY day').all()).results.map(r=>({day:r.day,...JSON.parse(r.body)}))})
+ if(b.action==='backup'){
+ const rows=(await db.prepare('SELECT day,body FROM office_days ORDER BY day').all()).results
+ return reply({days:rows.map(r=>({day:r.day,scores:JSON.parse(r.body).votes.map(({name,points})=>({name,points}))}))})
+ }
  if(b.action!=='state'){
- if(b.day!==day||b.rev!==rev||s.closed)return fail('The round changed. Reload before playing.',409)
- if(b.action==='vote'){
- const name=clean(String(b.name||'')),guess=clean(String(b.guess||''))
- if(!name||name.length>24||!guess||guess.length>60||![0,1,2,3].includes(b.stage))return fail('Check the name and guess.')
- if(s.votes.some(v=>playerID(v.name)===playerID(name)))return fail('That name has already played today.')
- const p=places.find(x=>norm(x[0])===norm(guess))
- const points=p?.[0]===s.answer?[100,75,50,25][b.stage]:p&&b.stage<3&&km(p[0],s.answer)<=3?10:0
+ if(b.action!=='finish'||!Array.isArray(b.picks)||b.picks.length>roster.length||![0,1,2].includes(b.stage))return fail('Check the round.')
+ if(b.day!==day||b.rev!==rev||s.closed)return fail('This round has changed. Reload to see the latest scores.',409)
+ const options=choicesFor(day)
+ for(const pick of b.picks){
+ const {name,guess}=pick||{}
+ if(!roster.includes(name)||!options.includes(guess))return fail('Choose a player and a listed suburb.')
+ if(s.votes.some(v=>playerID(v.name)===playerID(name)))return fail('Each player gets one pick.')
+ const points=guess===s.answer?[100,75,50][b.stage]:km(guess,s.answer)<=3?10:0
  s.votes.push({name,guess,points,stage:b.stage})
- }else if(b.action==='reveal'&&s.votes.length)s.closed=true
- else return fail('Invalid action.')
+ }
+ if(!s.votes.length)return fail('Choose a suburb first.')
+ s.closed=true
  const result=await db.prepare('INSERT INTO office_days VALUES(?,1,?) ON CONFLICT(day) DO UPDATE SET body=excluded.body, rev=office_days.rev+1 WHERE office_days.rev=?').bind(day,JSON.stringify(s),rev).run()
  if(!result.meta.changes)return fail('Another player submitted. Refresh first.',409)
  }
@@ -49,6 +63,6 @@ export default {async fetch(req,env){
  const game=JSON.parse(r.body)
  if(game.closed||r.day<day)history.push(...game.votes.map(({name,points})=>({name,points})))
  }
- return reply({day,rev:rev+Number(b.action!=='state'),history,closed:s.closed,votes:s.closed?s.votes:s.votes.map(({name})=>({name}))})
+ return reply({day,rev:rev+Number(b.action!=='state'),history,roster,options:choicesFor(day),closed:s.closed,votes:s.closed?s.votes:s.votes.map(({name})=>({name}))})
  }catch{return fail('Database request failed. Reload to check whether your guess saved.',500)}
 }}

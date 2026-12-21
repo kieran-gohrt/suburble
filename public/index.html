@@ -36,11 +36,27 @@ a,summary{color:#4c35d2}summary{cursor:pointer;font-size:14px;font-weight:600}de
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr) 319px;min-height:560px}aside{padding:21px}.brand{font-size:28px}.tools time{display:none}}
 @media(max-width:740px){header>div{height:66px;gap:4px}.brand{font-size:23px;letter-spacing:-1.4px}.brand svg{width:26px;margin-right:4px}#settings{width:32px}main{display:flex;flex-direction:column;min-height:0;border-radius:17px;margin-top:13px}#stage{height:clamp(245px,39svh,460px)}aside{padding:20px;gap:19px}h1{font-size:31px}h1+p{margin:6px 0 14px}form{gap:12px}#leader{padding-top:15px}#cover{padding:16px}}
 @media(max-width:370px){.brand svg{display:none}.brand{font-size:21px}#settings{width:26px}}
-</style><style>#tools,#options{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}#tools button,#options button{padding:9px 10px;font-size:13px;width:auto;flex:1;min-height:40px;height:auto;margin:0}#options:empty{display:none}#options button{background:#efedff;color:#412fc3}#results h1{font-size:34px}</style></head><body>
+</style><style>
+aside{padding:clamp(18px,2vw,28px);gap:18px}
+h1{font-size:32px}h1+p{margin:6px 0 14px}
+#players,#options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#players button,#options button{border:1px solid #dfe3ef;background:white;line-height:1.2;color:#202744;font-size:14px;padding:9px 4px;min-height:40px;overflow-wrap:anywhere}
+#players button{text-align:left;padding:9px 11px;background:#f5f6fa}
+#players small{display:block;font-size:12px;margin-top:4px;font-weight:500}
+#players button[aria-pressed=true],#options button[aria-pressed=true]{border-color:#553cef;background:#eeebff;box-shadow:inset 0 0 0 1px #553cef;color:#4026cc}
+#players button:hover,#options button:hover{border-color:#553cef}
+#players button.picked small{color:#087957;font-weight:700}
+#instruction{font-weight:650;font-size:14px;margin:15px 0 8px;color:#29254b}
+#more{font-size:13px;padding:10px;margin:12px 0 7px}
+#lock{font-size:15px;padding:13px}#results h1{font-size:34px}
+#scores{max-height:190px}#leader{padding-top:14px}.line{padding:6px 0}
+#skip{margin-top:8px}#street{margin:10px 0;font-size:14px}
+</style>
+</head><body>
 <header><div>
 <div class="brand"><svg width="45" height="49" viewBox="0 0 48 52" aria-hidden="true"><path d="M24 51C19 45 3 33 3 22a21 21 0 1 1 42 0c0 11-16 23-21 29" fill="#543bea"/><circle cx="24" cy="21" r="14" fill="#fff"/><path d="M13 21a11 11 0 0 1 22 0" fill="#ffad4a"/><path d="M11 25q3-3 8 0t9 0t9 0M15 30q3-2 6 0t8 0l4-1" stroke="#543bea" fill="none" stroke-width="2.6"/></svg>suburble<span>.</span></div>
 
-<div class="tools"><time id="date"></time><button id="settings" aria-label="Street View settings" title="Street View settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h6m4 0h6M4 12h11m4 0h1M4 18h1m4 0h11M10 6a2 2 0 1 1 4 0 2 2 0 0 1-4 0M15 12a2 2 0 1 1 4 0 2 2 0 0 1-4 0M5 18a2 2 0 1 1 4 0 2 2 0 0 1-4 0"/></svg></button></div>
+<div class="tools"><time id="date"></time><button id="mode">Test mode</button><button id="settings" aria-label="Street View settings" title="Street View settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h6m4 0h6M4 12h11m4 0h1M4 18h1m4 0h11M10 6a2 2 0 1 1 4 0 2 2 0 0 1-4 0M15 12a2 2 0 1 1 4 0 2 2 0 0 1-4 0M5 18a2 2 0 1 1 4 0 2 2 0 0 1-4 0"/></svg></button></div>
 </div></header>
 <main>
 <section id="stage" aria-label="Mystery location">
@@ -48,20 +64,20 @@ a,summary{color:#4c35d2}summary{cursor:pointer;font-size:14px;font-weight:600}de
 
 <div id="cover"><p>Loading Street View…</p></div>
 </section>
-<aside>
+<aside><div id="banner" hidden>Test mode · Scores won’t be saved</div>
 <div id="formbox">
-<h1>Which suburb?</h1><p id="subtitle">One guess per person.</p>
-<div id="tools"><button type="button" class="secondary" id="more">Another street</button> <button type="button" class="secondary" id="pick">3 choices · 25 pts</button></div><div id="options"></div>
-<datalist id="players"></datalist><form id="guessform" autocomplete="off">
-<label>Your name<input id="person" list="players" maxlength="24" placeholder="Enter your name" autocomplete="off" required></label>
-<label>Suburb<input id="guess" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type your guess" required></label>
-<button class="primary" id="lock" disabled>Lock in guess</button>
-</form>
-<p id="notice" role="status"></p><button class="secondary" hidden id="end">Reveal answer</button>
+<h1>Which suburb?</h1>
+<p id="subtitle"></p>
+<div id="players" aria-label="Players"></div>
+<p id="instruction" aria-live="polite"></p>
+<div id="options" aria-label="Suburbs"></div>
+<button class="secondary" id="more" disabled></button>
+<button class="primary" id="lock" disabled>Reveal &amp; score</button>
+<p id="notice" role="status"></p>
 </div>
 <div id="results" hidden></div>
 <section id="leader"><div class="rule"><h2><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2q0 7 5 7M18 5h4q0 7-5 7M12 14v6M7 21h10"/></svg>Leaderboard</h2><small><span id="year"></span></small></div><div id="scores"></div></section>
-<small id="unsaved" hidden>Allow browser storage to remember the office code.</small>
+<small id="unsaved" hidden>Allow browser storage to save settings and unfinished picks.</small>
 </aside>
 </main>
 <dialog id="dialog"><div id="modal"></div><button id="close" aria-label="Close">×</button></dialog>
@@ -104,96 +120,122 @@ function modal(s){$('modal').innerHTML=s;if(!$('dialog').open)$('dialog').showMo
 function closeDialog(){$('dialog').close();$('modal').replaceChildren()}
 $('close').onclick=closeDialog
 
-let state={votes:[],history:[]},stage=0,busy=false,code=read('office',''),views=[]
-const loadState=()=>state
+const testing=location.hash==='#test'
+let practice=null
+$('mode').textContent=testing?'Exit test':'Test mode'
+$('mode').onclick=()=>{location.hash=testing?'daily':'test'}
+window.addEventListener('hashchange',()=>location.reload())
+show('banner',testing);show('leader',!testing)
+function newDemo(){
+ const pool=places.map(p=>p[0]).filter(n=>n!==target(today(),'street')&&n!==practice?.answer)
+ const seed='demo-'+Math.random(),list=shuffle(pool,rng(seed))
+ practice={seed,answer:list[0],options:list.slice(0,10).sort()}
+}
+function demoState(){
+ if(!practice)newDemo()
+ return {day,roster:['Greg','Kez','Ben','Will'],votes:[],closed:false,history:[],options:practice.options}
+}
+function scoreDemo(){
+ const [,x,y]=byName(practice.answer)
+ const votes=selected().map(({name,guess})=>{
+ const [,u,v]=byName(guess)
+ const points=guess===practice.answer?[100,75,50][stage]:Math.hypot((x-u)*111,(y-v)*94.4)<=3?10:0
+ return {name,guess,points}
+ })
+ return {...state,closed:true,votes}
+}
+let state={votes:[],history:[],roster:[],options:[]},stage=0,busy=false,views=[],picks={},active=''
+try{localStorage.removeItem('streetonly-office')}catch{}
+const played=n=>state.votes.some(v=>playerID(v.name)===playerID(n))
+const selected=()=>state.roster.filter(n=>!played(n)&&picks[n]).map(name=>({name,guess:picks[name]}))
+function saveDraft(){if(testing)return;write('draft',{day,stage,picks,seen:views.map(v=>v?.panoId)})}
 async function api(action,data={}){
- const r=await fetch('/api/game',{method:'POST',headers:{Authorization:'Bearer '+code,'Content-Type':'application/json'},body:JSON.stringify({action,day,rev:state.rev,...data})})
+ if(testing)throw Error('Test mode cannot access the leaderboard.')
+ const r=await fetch('/api/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,day,rev:state.rev,...data})})
  const body=await r.json()
- if(!r.ok){if(r.status===401){code='';write('office','')}throw Error(body.error)}
+ if(!r.ok)throw Error(body.error||'Unable to save scores.')
  return body
 }
 function controls(){
+ $('mode').disabled=busy
+ const disabled=busy||!loaded||state.closed
  $('more').hidden=stage>=2
- $('pick').hidden=stage===3
- $('more').textContent='Another street · '+[75,50,25,25][stage]+' pts'
- $('lock').textContent='Lock in guess · '+[100,75,50,25][stage]+' pts'
- $('guess').readOnly=stage===3
- $('more').disabled=$('pick').disabled=$('lock').disabled=busy||!loaded||state.closed
- $('end').disabled=busy
+ $('more').textContent='Another street for everyone · '+[75,50,50][stage]+' pts'
+ $('more').disabled=disabled
+ $('lock').disabled=busy||(!loaded&&!state.votes.length)||state.closed||(!selected().length&&!state.votes.length)
+ $('subtitle').textContent='Street '+(stage+1)+' of 3 · '+[100,75,50][stage]+' points each'
+ $('instruction').textContent=active?'Choose a suburb for '+active:'Tap a name to change a pick.'
+ $('players').innerHTML=state.roster.map(n=>'<button class="'+(picks[n]?'picked':'')+'" data-name="'+safe(n)+'" aria-pressed="'+(n===active)+'" '+(busy||played(n)?'disabled':'')+'>'+safe(n)+'<small>'+safe(played(n)?'Locked in':picks[n]||'Choose suburb')+'</small></button>').join('')
+ $('options').innerHTML=state.options.map(n=>'<button data-suburb="'+safe(n)+'" aria-pressed="'+(picks[active]===n)+'" '+(disabled||!active?'disabled':'')+'>'+safe(n)+'</button>').join('')
 }
-$('pick').onclick=()=>{
- stage=3;controls();$('guess').value=''
- const a=round.answer,r=rng(day+'-options')
- const names=shuffle([a,...shuffle(places.map(p=>p[0]).filter(n=>n!==a),r).slice(0,2)],r)
- $('options').innerHTML=names.map(n=>'<button type="button">'+safe(n)+'</button>').join('')
- for(const btn of $('options').children)btn.onclick=()=>$('guess').value=btn.textContent
+$('players').onclick=e=>{
+ const n=e.target.closest('button')?.dataset.name
+ if(!busy&&n&&!played(n)){active=n;controls()}
 }
-$('more').onclick=()=>changeView(stage+1)
-async function changeView(i){
- busy=true;controls();$('notice').textContent='Loading street…'
- const old=round,angle=heading,id=serial
+$('options').onclick=e=>{
+ const n=e.target.closest('button')?.dataset.suburb
+ if(!active||!n||busy||!loaded||state.closed)return
+ picks[active]=n
+ active=state.roster.find(x=>!played(x)&&!picks[x])||''
+ saveDraft();controls()
+}
+$('more').onclick=async()=>{
+ if(busy||!loaded||stage>=2)return
+ const old=round,angle=heading,id=serial,i=stage+1
+ busy=true;controls();$('notice').textContent='Loading another street…'
  try{
- round=views[i]||{answer:old.answer,seed:slot()+'-view-'+i,index:0}
- if(views[i]){heading=round.heading;pano.setPano(round.panoId);resetStreet()}
- else {await live(round,id);round.heading=heading;views[i]=round}
- stage=i;$('notice').textContent=''
- }catch(e){round=old;heading=angle;pano.setPano(old.panoId);resetStreet();$('notice').textContent=e.message}
- finally{busy=false;controls()}
+ round={answer:old.answer,seed:(testing?practice.seed:slot())+'-view-'+i,index:0}
+ await live(round,id)
+ if(id!==serial)return
+ views[i]=round;stage=i;saveDraft();$('notice').textContent=''
+ }catch(e){
+ round=old;heading=angle;pano.setPano(old.panoId);resetStreet()
+ $('notice').textContent='No other street available. Keep playing this one.'
+ }finally{busy=false;controls()}
 }
-
+$('lock').onclick=()=>{
+ if(busy||state.closed||$('lock').disabled)return
+ const missing=state.roster.filter(n=>!picks[n]&&!played(n))
+ modal('<h2>Reveal the answer?</h2><p>'+safe(missing.length?'No pick for '+missing.join(', ')+'. They will sit out today.':'Everyone has picked.')+(testing?' Test only. No scores will be saved.':' This closes today’s game.')+'</p><button class="primary" id="yes">Reveal &amp; score</button><button class="secondary" id="skip">Go back</button>')
+ $('skip').onclick=closeDialog
+ $('yes').onclick=async()=>{
+ closeDialog();busy=true;controls()
+ try{
+ if(testing)state=scoreDemo()
+ else {state=await api('finish',{stage,picks:selected()});write('draft',null)}
+ $('notice').textContent=''
+ }catch(e){$('notice').textContent=e.message}
+ finally{busy=false;refresh()}
+ }
+}
 function leaders(){
- let table=new Map()
+ let table=new Map(state.roster.map(name=>[playerID(name),{name,score:0}]))
  for(let v of state.history){
  const key=playerID(v.name),row=table.get(key)||{name:v.name,score:0}
  row.score+=v.points;table.set(key,row)
  }
  let rows=[...table.values()].sort((a,b)=>b.score-a.score)
- $('players').innerHTML=rows.map(p=>'<option value="'+safe(p.name)+'"></option>').join('')
+
  $('year').textContent=day.slice(0,4)
  let rank=1
  $('scores').innerHTML=rows.length?rows.map((p,i)=>{if(i&&rows[i-1].score!==p.score)rank=i+1
  return '<div class="line"><span>'+rank+'</span><strong>'+safe(p.name)+'</strong><b>'+p.score+' pts</b></div>'}).join(''):'<p>Scores appear here after the reveal.</p>'
 }
 function refresh(){
- let s=loadState()
+ let s=state
  $('date').textContent=dateText(day)
  show('formbox',!s.closed);show('results',s.closed)
- $('lock').disabled=!loaded||s.closed
- show('end',s.votes.length&&!s.closed)
- $('subtitle').textContent=s.votes.length?(s.votes.length===1?'1 guess locked in.':s.votes.length+' guesses locked in.')+' Pass to the next player or reveal.':'One guess per person.'
  if(s.closed){
  let name=round.answer
  const best=Math.max(...s.votes.map(v=>v.points))
  const winners=s.votes.filter(v=>v.points===best).map(v=>safe(v.name)).join(' &amp; ')
- $('results').innerHTML='<h1>'+safe(name)+'</h1><p>'+(best?'🏆 Congratulations, '+winners+'!':'No points today.')+'</p><div class="list">'+s.votes.map(v=>'<div class="line"><strong>'+safe(v.name)+'</strong><small>'+safe(v.guess)+'</small><b>'+v.points+' pts</b></div>').join('')+'</div><p>New suburb tomorrow.</p>'
+ $('results').innerHTML='<h1>'+safe(name)+'</h1><p>'+(best?'🏆 Congratulations, '+winners+'!':'No points today.')+'</p><div class="list">'+s.votes.map(v=>'<div class="line"><strong>'+safe(v.name)+'</strong><small>'+safe(v.guess)+'</small><b>'+v.points+' pts</b></div>').join('')+'</div>'+(testing?'<button id="again" class="primary">Another test round</button>':'<p>New suburb tomorrow.</p>')
+ if(testing)$('again').onclick=()=>{newDemo();start()}
  }
  controls()
  leaders()
 }
-async function submit(name,guess){
- if(busy||!loaded||state.closed)return
- if(!name||!guess){$('notice').textContent='Enter your name and choose a suburb.';return}
- busy=true;controls()
- try{
- state=await api('vote',{name,guess,stage})
- $('guessform').reset();$('options').innerHTML='';$('notice').textContent=''
- if(stage)await changeView(0)
- resetStreet()
- }catch(e){$('notice').textContent=e.message}
- finally{busy=false;refresh()}
-}
-$('guessform').onsubmit=e=>{e.preventDefault();if(day!==today()){start();return}submit(clean($('person').value),clean($('guess').value))}
-$('end').onclick=()=>{
- if(day!==today()){start();return}
- modal('<h2>Everyone finished?</h2><p>Revealing the answer closes this round for everyone.</p><button id="yes" class="primary">Reveal answer</button><button style="width:100%;margin-top:8px" id="no">Keep guessing</button>')
- $('no').onclick=closeDialog
- $('yes').onclick=()=>{closeDialog();reveal()}
-}
-async function reveal(){
- busy=true;controls()
- try{state=await api('reveal')}catch(e){$('notice').textContent=e.message}
- finally{busy=false;refresh()}
-}
+
 function failure(msg){
  loaded=false;show('cover',true);$('lock').disabled=true
  $('cover').innerHTML='<p>'+safe(msg)+'</p><button id="retry">Try again</button>'+(source==='street'?'<button id="edit">Street View settings</button>':'')
@@ -201,14 +243,20 @@ function failure(msg){
  if($('edit'))$('edit').onclick=settings
 }
 async function start(){
- let id=++serial;day=today();loaded=false;stage=0;views=[];$('options').innerHTML=''
+ let id=++serial;day=today();loaded=false;stage=0;views=[];picks={};active=''
  controls()
- if(!code){settings();$('cover').innerHTML='<p>Enter the office code in settings to play.</p>';return}
- try{state=await api('state');if(state.day!==day)throw Error('Check the date on this computer.')}
+ try{state=testing?demoState():await api('state');if(state.day!==day)throw Error('Check the date on this computer.')}
  catch(e){failure(e.message);return}
  if(id!==serial)return
- round={index:0,answer:target(day,source),seed:slot()}
- $('guessform').reset();$('notice').textContent=''
+ const draft=testing?null:read('draft',null)
+ if(!state.closed&&draft?.day===day){
+ for(const n of state.roster)if(state.options.includes(draft.picks?.[n])&&!played(n))picks[n]=draft.picks[n]
+ if([0,1,2].includes(draft.stage))stage=draft.stage
+ views=(draft.seen||[]).slice(0,stage).map(panoId=>({panoId}))
+ }
+ active=state.roster.find(n=>!played(n)&&!picks[n])||''
+ round={index:0,answer:testing?practice.answer:target(day,source),seed:(testing?practice.seed:slot())+(stage?'-view-'+stage:'')}
+ $('notice').textContent=''
  if(pano)pano.setVisible(false)
  show('pano',false)
  show('cover',true);$('cover').innerHTML='<p>Loading Street View…</p>'
@@ -222,10 +270,10 @@ async function start(){
  try{
  await live(round,id)
  if(id!==serial)return
- round.heading=heading;views=[round];loaded=true;show('cover',false);refresh()
+ views[stage]=round;loaded=true;show('cover',false);refresh()
  }catch(e){if(id===serial)failure(e.message||'Street View could not start. Check your connection and try again.')}
 }
-setInterval(()=>{if(day!==today()&&!$('dialog').open)start()},3000)
+setInterval(()=>{if(day!==today()&&!$('dialog').open&&!busy)start()},3000)
 
 function timeout(p,n,msg){
  let timer;return Promise.race([p,new Promise((_,reject)=>timer=setTimeout(()=>reject(Error(msg)),n))]).finally(()=>clearTimeout(timer))
@@ -294,14 +342,14 @@ async function live(r,id){
 
 
 function settings(){
- modal('<h2>Office settings</h2><form id="setup"><label>Office code<input type="password" id="office" placeholder="'+(code?'Saved':'Enter OFFICE_KEY')+'" autocomplete="off"></label><label>Google Maps key<input type="password" id="key" placeholder="'+(curKey()?'Saved':'Enter browser API key')+'" autocomplete="off"></label><p>Saved on this browser. Leave blank to keep existing settings.</p><button class="primary">Save and play</button></form><button id="backup">Download scores</button><p id="msg"></p>')
+ modal('<h2>Street View settings</h2><form id="setup"><label>Google Maps key<input type="password" id="key" placeholder="'+(curKey()?'Saved':'Enter browser API key')+'" autocomplete="off"></label><p>Saved on this browser. Leave blank to keep the existing key.</p><button class="primary">Save and play</button></form><button id="backup">Download scores</button><p id="msg"></p>')
  $('setup').onsubmit=e=>{
  e.preventDefault()
- const k=$('key').value.trim(),c=$('office').value.trim()
- if(c)write('office',c)
+ const k=$('key').value.trim()
  if(k)write('key',k)
  location.reload()
  }
+ show('backup',!testing)
  $('backup').onclick=async()=>{
  try{
  const data=await api('backup')
