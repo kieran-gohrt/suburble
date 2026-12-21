@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Suburble • Street View</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#1a213b;font:16px/1.45 "Segoe UI",Arial,sans-serif}
+button,input{font:inherit;color:inherit}button{background:transparent;border:0;cursor:pointer;font-weight:650;padding:10px 14px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:15px}
+button:hover{background:#edeffa}button:active{transform:translateY(1px)}button:disabled{opacity:.55;cursor:default}
+[hidden]{display:none!important}:focus-visible{outline:3px solid #9486ff;outline-offset:2px}
+header{background:white;border-bottom:1px solid #e0e3ed}header>div,main{width:min(94%,1536px);margin:auto}
+header>div,.brand,.tools,.rule,.line,h2{display:flex;align-items:center;gap:10px}header>div{height:82px;justify-content:space-between}
+.brand{font-size:33px;font-weight:900;letter-spacing:-2px;line-height:1;gap:0;-webkit-text-stroke:.45px}.brand span{color:#553cef}.brand svg{width:37px;margin-right:9px}
+
+.tools{color:#535e75;font-size:14px;font-weight:600}#settings{width:42px;height:42px;padding:0}
+main{margin-top:clamp(18px,3.5vh,40px);margin-bottom:20px;display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,29vw,425px);border:1px solid #dee2ed;border-radius:24px;background:white;overflow:hidden;box-shadow:0 8px 30px #1a234209;min-height:clamp(590px,calc(100svh - 155px),875px)}
+#stage{position:relative;background:#161c36;isolation:isolate;overflow:hidden}#pano,#cover{position:absolute;inset:0;width:100%;height:100%}
+
+#cover{z-index:3;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;color:white;padding:30px;text-align:center;background:linear-gradient(125deg,#242b56,#161831)}#cover p{max-width:430px;color:white}#cover button{background:white;color:#4933c7}
+
+
+aside{padding:clamp(24px,2.45vw,38px);display:flex;flex-direction:column;gap:24px;min-width:0}
+h1,h2,p{margin:0}h1{font-size:clamp(33px,2.9vw,42px);font-weight:800;letter-spacing:-.055em;line-height:1.09;overflow-wrap:anywhere}
+h2{font-size:21px;letter-spacing:-.65px}h2 svg{color:#553cef}p,small{color:#59647d}p{overflow-wrap:anywhere}h1+p{margin:9px 0 21px;font-size:15px}
+label{font-weight:650;font-size:14px}input{background:white;border:1px solid #cbd1e0;padding:13px 14px;width:100%;min-width:0;border-radius:11px;margin-top:6px;display:block;font-size:16px;font-weight:400}
+input::placeholder{color:#778098}form{display:grid;gap:16px}.primary{color:white;background:#553cef;font-weight:700;font-size:16px;padding:14px;width:100%}.primary:hover{background:#452bd6}.secondary{color:#4e34db;background:#f0edff;width:100%;padding:12px}.secondary:hover{background:#eae6ff}
+#end{margin-top:12px}.rule{justify-content:space-between}.rule small{font-size:13px}
+#leader{border-top:1px solid #e1e4ed;padding-top:20px}#scores{margin-top:12px;max-height:215px;overflow:auto}
+.line{padding:9px 0;font-size:15px}.line+.line{border-top:1px solid #eef0f6}.line strong{margin-right:auto;overflow-wrap:anywhere;min-width:0}.line small{font-size:14px;overflow-wrap:anywhere;max-width:44%}.line b{white-space:nowrap}.line span{flex:none;font-size:13px;font-weight:bold;background:#f0f2f7;color:#515977;width:28px;height:28px;display:grid;place-items:center;border-radius:50%}
+.line:first-child span{background:#fff0c4;color:#8c5500}#scores p{font-size:14px}.list{max-height:195px;overflow:auto;margin:12px 0 18px}.won{color:#087957}
+#notice{font-size:14px;margin-top:10px;color:#41339c}#notice:empty{display:none}
+dialog{background:white;border:0;color:#19203d;border-radius:20px;width:min(92%,435px);padding:28px;box-shadow:0 20px 65px #0e193040;max-height:92svh}
+dialog::backdrop{background:#11193399}dialog h2{margin-right:25px}dialog p{font-size:15px;margin:12px 0}
+#close{position:absolute;right:10px;top:10px;width:38px;height:38px;font-size:24px}
+#remember{width:17px;height:17px;margin:0;accent-color:#553cef}label.check{display:flex;align-items:center;gap:9px;font-weight:500}
+a,summary{color:#4c35d2}summary{cursor:pointer;font-size:14px;font-weight:600}details{margin-top:15px}
+#keynotice{font-size:14px;color:#ae381b}#keynotice:empty{display:none}#ref{display:block;background:#f1f3f9;color:#28334d;padding:10px;border-radius:9px;font-size:14px;overflow-wrap:anywhere;user-select:all}#forget{width:100%;margin-top:10px}#results .primary{margin-top:4px}
+#unsaved{font-size:13px;color:#a63616}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr) 319px;min-height:560px}aside{padding:21px}.brand{font-size:28px}.tools time{display:none}}
+@media(max-width:740px){header>div{height:66px;gap:4px}.brand{font-size:23px;letter-spacing:-1.4px}.brand svg{width:26px;margin-right:4px}#settings{width:32px}main{display:flex;flex-direction:column;min-height:0;border-radius:17px;margin-top:13px}#stage{height:clamp(245px,39svh,460px)}aside{padding:20px;gap:19px}h1{font-size:31px}h1+p{margin:6px 0 14px}form{gap:12px}#leader{padding-top:15px}#cover{padding:16px}}
+@media(max-width:370px){.brand svg{display:none}.brand{font-size:21px}#settings{width:26px}}
+</style><style>#tools,#options{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}#tools button,#options button{padding:9px 10px;font-size:13px;width:auto;flex:1;min-height:40px;height:auto;margin:0}#options:empty{display:none}#options button{background:#efedff;color:#412fc3}#results h1{font-size:34px}</style></head><body>
+<header><div>
+<div class="brand"><svg width="45" height="49" viewBox="0 0 48 52" aria-hidden="true"><path d="M24 51C19 45 3 33 3 22a21 21 0 1 1 42 0c0 11-16 23-21 29" fill="#543bea"/><circle cx="24" cy="21" r="14" fill="#fff"/><path d="M13 21a11 11 0 0 1 22 0" fill="#ffad4a"/><path d="M11 25q3-3 8 0t9 0t9 0M15 30q3-2 6 0t8 0l4-1" stroke="#543bea" fill="none" stroke-width="2.6"/></svg>suburble<span>.</span></div>
+
+<div class="tools"><time id="date"></time><button id="settings" aria-label="Street View settings" title="Street View settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h6m4 0h6M4 12h11m4 0h1M4 18h1m4 0h11M10 6a2 2 0 1 1 4 0 2 2 0 0 1-4 0M15 12a2 2 0 1 1 4 0 2 2 0 0 1-4 0M5 18a2 2 0 1 1 4 0 2 2 0 0 1-4 0"/></svg></button></div>
+</div></header>
+<main>
+<section id="stage" aria-label="Mystery location">
+<div id="pano" hidden></div>
+
+<div id="cover"><p>Loading Street View…</p></div>
+</section>
+<aside>
+<div id="formbox">
+<h1>Which suburb?</h1><p id="subtitle">One guess per person.</p>
+<div id="tools"><button type="button" class="secondary" id="more">Another street</button> <button type="button" class="secondary" id="pick">3 choices · 25 pts</button></div><div id="options"></div>
+<datalist id="players"></datalist><form id="guessform" autocomplete="off">
+<label>Your name<input id="person" list="players" maxlength="24" placeholder="Enter your name" autocomplete="off" required></label>
+<label>Suburb<input id="guess" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type your guess" required></label>
+<button class="primary" id="lock" disabled>Lock in guess</button>
+</form>
+<p id="notice" role="status"></p><button class="secondary" hidden id="end">Reveal answer</button>
+</div>
+<div id="results" hidden></div>
+<section id="leader"><div class="rule"><h2><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2q0 7 5 7M18 5h4q0 7-5 7M12 14v6M7 21h10"/></svg>Leaderboard</h2><small><span id="year"></span></small></div><div id="scores"></div></section>
+<small id="unsaved" hidden>Allow browser storage to remember the office code.</small>
+</aside>
+</main>
+<dialog id="dialog"><div id="modal"></div><button id="close" aria-label="Close">×</button></dialog>
+<script>
+'use strict'
+const localFile=location.protocol==='file:'
+const loopback='http://127.0.0.1:8765'
+const localRef=localFile?loopback+'/*':location.origin+'/*'
+let sessionKey=''
+const keyError=()=>localFile?'Google could not authorise this file. A website key normally needs a local address. Use Play Suburble.cmd and allow '+loopback+'/* in Google Cloud.':'Google rejected this request. Allow '+localRef+' in the website list, check billing and both APIs, then reload.'
+
+const places=[['Rockingham',-32.276,115.73],['Safety Bay',-32.305,115.723],['Warnbro',-32.333,115.755],['Waikiki',-32.316,115.752],['Cooloongup',-32.294,115.758],['Hillman',-32.284,115.762],['East Rockingham',-32.267,115.772],['Kwinana Town Centre',-32.244,115.815],['Medina',-32.234,115.807],['Orelia',-32.232,115.823],['Calista',-32.25,115.81],['Parmelia',-32.254,115.829],['Bertram',-32.246,115.846],['Wellard',-32.263,115.817],['Leda',-32.26,115.802],['Aubin Grove',-32.168,115.862],['Hammond Park',-32.168,115.846],['Success',-32.145,115.85],['Atwell',-32.144,115.866],['Cockburn Central',-32.124,115.85],['Yangebup',-32.12,115.815],['Beeliar',-32.13,115.808],['Spearwood',-32.104,115.785],['Hamilton Hill',-32.083,115.78],['South Lake',-32.109,115.84],['Bibra Lake',-32.092,115.825],['Jandakot',-32.103,115.87],['North Lake',-32.08,115.837],['Coolbellup',-32.081,115.805],['Kardinya',-32.065,115.816],['Murdoch',-32.067,115.843],['Winthrop',-32.055,115.83],['Leeming',-32.077,115.865],['Bull Creek',-32.055,115.86],['Bateman',-32.052,115.847],['Brentwood',-32.043,115.851],['Booragoon',-32.039,115.834],['Mount Pleasant',-32.03,115.85],['Applecross',-32.016,115.832],['Ardross',-32.024,115.835],['Alfred Cove',-32.033,115.813],['Myaree',-32.04,115.816],['Melville',-32.04,115.803],['Palmyra',-32.046,115.786],['Attadale',-32.024,115.806],['Bicton',-32.027,115.785],['East Fremantle',-32.039,115.767],['Fremantle',-32.055,115.753],['South Fremantle',-32.072,115.76],['White Gum Valley',-32.062,115.778],['Hilton',-32.063,115.793],['Como',-32.003,115.86],['South Perth',-31.984,115.862],['Kensington',-31.99,115.88],['Manning',-32.015,115.866],['Salter Point',-32.023,115.866],['Perth',-31.953,115.86],['West Perth',-31.947,115.84],['East Perth',-31.956,115.876]];
+const $=id=>document.getElementById(id),show=(id,b)=>$(id).hidden=!b
+const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
+const norm=s=>s.trim().toLowerCase().replace(/\s+/g,' ').replace(/^mt\.? /,'mount ').replace(/^perth cbd$/,'perth')
+const byName=n=>places.find(p=>p[0]===n)
+const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Australia/Perth',year:'numeric',month:'2-digit',day:'2-digit'})
+const today=()=>fmt.format(new Date()),offset=(k,n)=>new Date(Date.parse(k+'T00:00Z')+86400000*n).toISOString().slice(0,10)
+const dateText=(k,short=false)=>new Date(k+'T00:00Z').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:short?'short':'long',timeZone:'UTC'})
+const number=k=>Math.floor((Date.parse(k)-Date.UTC(2026,0,1))/86400000)+1
+function rng(s){let t=1779033703;for(let c of s)t=Math.imul(t^c.charCodeAt(0),3432918353);return()=>{t=(Math.imul(1664525,t)+1013904223)>>>0;return t/4294967296}}
+function shuffle(a,r){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[j],a[i]]=[a[i],a[j]]}return a}
+function target(key,type){
+ let a=places.map(p=>p[0])
+ const i=number(key)-1
+ return shuffle(a,rng('perth3-'+type+'-'+Math.floor(i/a.length)))[(i%a.length+a.length)%a.length]}
+
+let memory={}
+function read(k,d){try{return JSON.parse(localStorage.getItem('streetonly-'+k))??memory[k]??d}catch{return memory[k]??d}}
+function write(k,v){memory[k]=v;try{localStorage.setItem('streetonly-'+k,JSON.stringify(v))}catch{show('unsaved',true)}}
+const DEFAULT_KEY = "";
+const curKey=()=>sessionKey||read('key','')||DEFAULT_KEY
+let pano=null,sv=null,gc=null,mapsPromise=null,denied=false,heading=0
+try{sessionKey=sessionStorage.getItem('suburble-once')||'';sessionStorage.removeItem('suburble-once')}catch{}
+let source='street',day=today(),serial=0,round=null,loaded=false
+const slot=()=>day+'-'+source
+const clean=s=>s.trim().replace(/\s+/g,' ')
+const playerID=s=>clean(s).toLowerCase()
+function modal(s){$('modal').innerHTML=s;if(!$('dialog').open)$('dialog').showModal()}
+function closeDialog(){$('dialog').close();$('modal').replaceChildren()}
+$('close').onclick=closeDialog
+
+let state={votes:[],history:[]},stage=0,busy=false,code=read('office',''),views=[]
+const loadState=()=>state
+async function api(action,data={}){
+ const r=await fetch('/api/game',{method:'POST',headers:{Authorization:'Bearer '+code,'Content-Type':'application/json'},body:JSON.stringify({action,day,rev:state.rev,...data})})
+ const body=await r.json()
+ if(!r.ok){if(r.status===401){code='';write('office','')}throw Error(body.error)}
+ return body
+}
+function controls(){
+ $('more').hidden=stage>=2
+ $('pick').hidden=stage===3
+ $('more').textContent='Another street · '+[75,50,25,25][stage]+' pts'
+ $('lock').textContent='Lock in guess · '+[100,75,50,25][stage]+' pts'
+ $('guess').readOnly=stage===3
+ $('more').disabled=$('pick').disabled=$('lock').disabled=busy||!loaded||state.closed
+ $('end').disabled=busy
+}
+$('pick').onclick=()=>{
+ stage=3;controls();$('guess').value=''
+ const a=round.answer,r=rng(day+'-options')
+ const names=shuffle([a,...shuffle(places.map(p=>p[0]).filter(n=>n!==a),r).slice(0,2)],r)
+ $('options').innerHTML=names.map(n=>'<button type="button">'+safe(n)+'</button>').join('')
+ for(const btn of $('options').children)btn.onclick=()=>$('guess').value=btn.textContent
+}
+$('more').onclick=()=>changeView(stage+1)
+async function changeView(i){
+ busy=true;controls();$('notice').textContent='Loading street…'
+ const old=round,angle=heading,id=serial
+ try{
+ round=views[i]||{answer:old.answer,seed:slot()+'-view-'+i,index:0}
+ if(views[i]){heading=round.heading;pano.setPano(round.panoId);resetStreet()}
+ else {await live(round,id);round.heading=heading;views[i]=round}
+ stage=i;$('notice').textContent=''
+ }catch(e){round=old;heading=angle;pano.setPano(old.panoId);resetStreet();$('notice').textContent=e.message}
+ finally{busy=false;controls()}
+}
+
+function leaders(){
+ let table=new Map()
+ for(let v of state.history){
+ const key=playerID(v.name),row=table.get(key)||{name:v.name,score:0}
+ row.score+=v.points;table.set(key,row)
+ }
+ let rows=[...table.values()].sort((a,b)=>b.score-a.score)
+ $('players').innerHTML=rows.map(p=>'<option value="'+safe(p.name)+'"></option>').join('')
+ $('year').textContent=day.slice(0,4)
+ let rank=1
+ $('scores').innerHTML=rows.length?rows.map((p,i)=>{if(i&&rows[i-1].score!==p.score)rank=i+1
+ return '<div class="line"><span>'+rank+'</span><strong>'+safe(p.name)+'</strong><b>'+p.score+' pts</b></div>'}).join(''):'<p>Scores appear here after the reveal.</p>'
+}
+function refresh(){
+ let s=loadState()
+ $('date').textContent=dateText(day)
+ show('formbox',!s.closed);show('results',s.closed)
+ $('lock').disabled=!loaded||s.closed
+ show('end',s.votes.length&&!s.closed)
+ $('subtitle').textContent=s.votes.length?(s.votes.length===1?'1 guess locked in.':s.votes.length+' guesses locked in.')+' Pass to the next player or reveal.':'One guess per person.'
+ if(s.closed){
+ let name=round.answer
+ const best=Math.max(...s.votes.map(v=>v.points))
+ const winners=s.votes.filter(v=>v.points===best).map(v=>safe(v.name)).join(' &amp; ')
+ $('results').innerHTML='<h1>'+safe(name)+'</h1><p>'+(best?'🏆 Congratulations, '+winners+'!':'No points today.')+'</p><div class="list">'+s.votes.map(v=>'<div class="line"><strong>'+safe(v.name)+'</strong><small>'+safe(v.guess)+'</small><b>'+v.points+' pts</b></div>').join('')+'</div><p>New suburb tomorrow.</p>'
+ }
+ controls()
+ leaders()
+}
+async function submit(name,guess){
+ if(busy||!loaded||state.closed)return
+ if(!name||!guess){$('notice').textContent='Enter your name and choose a suburb.';return}
+ busy=true;controls()
+ try{
+ state=await api('vote',{name,guess,stage})
+ $('guessform').reset();$('options').innerHTML='';$('notice').textContent=''
+ if(stage)await changeView(0)
+ resetStreet()
+ }catch(e){$('notice').textContent=e.message}
+ finally{busy=false;refresh()}
+}
+$('guessform').onsubmit=e=>{e.preventDefault();if(day!==today()){start();return}submit(clean($('person').value),clean($('guess').value))}
+$('end').onclick=()=>{
+ if(day!==today()){start();return}
+ modal('<h2>Everyone finished?</h2><p>Revealing the answer closes this round for everyone.</p><button id="yes" class="primary">Reveal answer</button><button style="width:100%;margin-top:8px" id="no">Keep guessing</button>')
+ $('no').onclick=closeDialog
+ $('yes').onclick=()=>{closeDialog();reveal()}
+}
+async function reveal(){
+ busy=true;controls()
+ try{state=await api('reveal')}catch(e){$('notice').textContent=e.message}
+ finally{busy=false;refresh()}
+}
+function failure(msg){
+ loaded=false;show('cover',true);$('lock').disabled=true
+ $('cover').innerHTML='<p>'+safe(msg)+'</p><button id="retry">Try again</button>'+(source==='street'?'<button id="edit">Street View settings</button>':'')
+ $('retry').onclick=()=>denied?location.reload():start()
+ if($('edit'))$('edit').onclick=settings
+}
+async function start(){
+ let id=++serial;day=today();loaded=false;stage=0;views=[];$('options').innerHTML=''
+ controls()
+ if(!code){settings();$('cover').innerHTML='<p>Enter the office code in settings to play.</p>';return}
+ try{state=await api('state');if(state.day!==day)throw Error('Check the date on this computer.')}
+ catch(e){failure(e.message);return}
+ if(id!==serial)return
+ round={index:0,answer:target(day,source),seed:slot()}
+ $('guessform').reset();$('notice').textContent=''
+ if(pano)pano.setVisible(false)
+ show('pano',false)
+ show('cover',true);$('cover').innerHTML='<p>Loading Street View…</p>'
+ refresh()
+ if(state.closed){$('cover').innerHTML='<p>Today’s game is complete. See you tomorrow!</p>';return}
+ if(!curKey()){
+ $('cover').innerHTML='<p>Connect Google Street View to play.</p><button id="init">Connect Street View</button>'
+ $('init').onclick=settings
+ settings();return
+ }
+ try{
+ await live(round,id)
+ if(id!==serial)return
+ round.heading=heading;views=[round];loaded=true;show('cover',false);refresh()
+ }catch(e){if(id===serial)failure(e.message||'Street View could not start. Check your connection and try again.')}
+}
+setInterval(()=>{if(day!==today()&&!$('dialog').open)start()},3000)
+
+function timeout(p,n,msg){
+ let timer;return Promise.race([p,new Promise((_,reject)=>timer=setTimeout(()=>reject(Error(msg)),n))]).finally(()=>clearTimeout(timer))
+}
+function maps(){
+ if(denied)return Promise.reject(Error(keyError()))
+ if(mapsPromise)return mapsPromise
+ mapsPromise=new Promise((resolve,reject)=>{
+ window.gm_authFailure=()=>{
+ denied=true
+ let msg=keyError()
+ reject(Error(msg))
+ ++serial;show('pano',false);failure(msg)
+ }
+ window.suburbleMapsReady=async()=>{
+ try{
+ let [st,geo]=await Promise.all([google.maps.importLibrary('streetView'),google.maps.importLibrary('geocoding')])
+ sv=new st.StreetViewService();gc=new geo.Geocoder()
+ pano=new st.StreetViewPanorama($('pano'),{visible:false,addressControl:false,linksControl:false,clickToGo:false,showRoadLabels:false,enableCloseButton:false,fullscreenControl:false,motionTracking:false,motionTrackingControl:false,imageDateControl:false})
+ pano.addListener('pano_changed',()=>{if(round?.panoId&&pano.getPano()&&round.panoId!==pano.getPano())pano.setPano(round.panoId)})
+ resolve(st)
+ }catch(e){reject(Error('Google Maps could not initialise. Verify API access and reload.'))}}
+ let s=document.createElement('script');s.id='mapsLoader'
+ s.src='https://maps.googleapis.com/maps/api/js?loading=async&v=weekly&callback=suburbleMapsReady&key='+encodeURIComponent(curKey())
+ s.async=true;s.onerror=()=>{s.remove();mapsPromise=null;reject(Error('Unable to reach Google Maps. Check your connection.'))};document.head.append(s)
+ })
+ return mapsPromise
+}
+function resetStreet(){if(pano){pano.setPov({heading,pitch:0});pano.setZoom(1)}}
+async function live(r,id){
+ const st=await timeout(maps(),16000,'Google Maps took too long. Reload the page or check your connection.')
+ if(id!==serial)throw Error('Cancelled')
+ const [,a,b]=byName(r.answer),rand=rng(r.seed+'-camera')
+ heading=Math.floor(rand()*360)
+ for(let i=0;i<6;i++){
+ if(id!==serial||denied)throw Error('Cancelled')
+ const jitter=[.006,.012,0,.019,.023,.009][i]
+ const location={lat:a+(rand()-.5)*jitter,lng:b+(rand()-.5)*jitter*1.18}
+ const candidate=await timeout(new Promise(resolve=>sv.getPanorama({location,radius:i>3?540:260,preference:st.StreetViewPreference.NEAREST,sources:[st.StreetViewSource.GOOGLE,st.StreetViewSource.OUTDOOR]},(data,status)=>resolve({data,status}))),9000,'Street View timed out. Please retry.')
+ if(id!==serial)throw Error('Cancelled')
+ if(candidate.status==='ZERO_RESULTS')continue
+ if(candidate.status!=='OK'||!candidate.data?.location?.latLng)throw Error('Street View returned '+candidate.status+'. Check Maps JavaScript API access.')
+ if(views.some(v=>v.panoId===candidate.data.location.pano))continue
+ const point=candidate.data.location.latLng
+ const resp=await timeout(new Promise(resolve=>gc.geocode({location:point},(results,status)=>resolve({results,status}))),9000,'Suburb check timed out. Please retry.')
+ if(id!==serial)throw Error('Cancelled')
+ if(resp.status==='ZERO_RESULTS')continue
+ if(resp.status==='REQUEST_DENIED')throw Error('Google denied the suburb check. Enable Geocoding API on the same project and allow it on the key. '+keyError())
+ if(resp.status!=='OK')throw Error('Geocoding returned '+resp.status+'. Check the Geocoding API, billing and quota.')
+ const locality=resp.results.flatMap(x=>x.address_components).find(c=>c.types.includes('locality'))?.long_name
+ if(norm(locality||'')!==norm(r.answer))continue
+ show('pano',true);r.panoId=candidate.data.location.pano
+ if(pano.getPano()!==r.panoId||pano.getStatus()!=='OK'){
+ let listener
+ try{await timeout(new Promise((resolve,reject)=>{
+ listener=pano.addListener('status_changed',()=>{if(pano.getStatus()==='OK')resolve();else reject(Error('This Google panorama could not be displayed.'))})
+ pano.setPano(r.panoId);pano.setVisible(true)
+ }),11000,'The panorama timed out. Try again.')}finally{listener?.remove()}
+ }
+ if(id!==serial)throw Error('Cancelled')
+ pano.setVisible(true);resetStreet()
+ return {lat:point.lat(),lng:point.lng()}
+ }
+ throw Error('No matching Street View location found. No score was recorded.')
+}
+
+
+function settings(){
+ modal('<h2>Office settings</h2><form id="setup"><label>Office code<input type="password" id="office" placeholder="'+(code?'Saved':'Enter OFFICE_KEY')+'" autocomplete="off"></label><label>Google Maps key<input type="password" id="key" placeholder="'+(curKey()?'Saved':'Enter browser API key')+'" autocomplete="off"></label><p>Saved on this browser. Leave blank to keep existing settings.</p><button class="primary">Save and play</button></form><button id="backup">Download scores</button><p id="msg"></p>')
+ $('setup').onsubmit=e=>{
+ e.preventDefault()
+ const k=$('key').value.trim(),c=$('office').value.trim()
+ if(c)write('office',c)
+ if(k)write('key',k)
+ location.reload()
+ }
+ $('backup').onclick=async()=>{
+ try{
+ const data=await api('backup')
+ data.previousBrowserHistory=read('history',[])
+ data.previousBrowserGames=read('games',{})
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+ a.download='Suburble-'+day+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ }catch(e){$('msg').textContent=e.message}
+ }
+}
+$('settings').onclick=settings
+start()
+</script></body></html>
