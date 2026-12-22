@@ -14,7 +14,7 @@ function target(key,type){
 const clean=s=>s.trim().replace(/\s+/g,' ')
 const playerID=s=>clean(s).toLowerCase()
 
-const roster=['Greg','Kez','Ben','Will']
+const roster=['Greg','Kez','Ben','Will','Tash','Trist']
 function dailyAnswers(day){
  const first=target(day,'street')
  return [first,...shuffle(places.map(p=>p[0]).filter(n=>n!==first),rng(day+'-extra')).slice(0,2)]

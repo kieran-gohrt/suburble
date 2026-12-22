@@ -146,7 +146,7 @@ function demoState(){
  const {rounds,answers,seed}=practice,index=rounds.length,locationName=answers[index]
  const names=places.map(p=>p[0]).filter(n=>n!==locationName)
  const options=index===3?[]:[locationName,...shuffle(names,rng(seed+index)).slice(0,9)].sort()
- return {day,index,locationName,roster:['Greg','Kez','Ben','Will'],rounds,closed:index===3,history:[],options}
+ return {day,index,locationName,roster:['Greg','Kez','Ben','Will','Tash','Trist'],rounds,closed:index===3,history:[],options}
 }
 function scoreDemo(){
  const answer=state.locationName

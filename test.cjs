@@ -41,6 +41,10 @@ for(let i=0;i<3;i++){
  await assert.rejects(api('finish',{index:i+1,picks:selected()}),/changed/)
  }
  choose(round.answer);choose(round.answer)
+ assert.equal(active,'Tash')
+ choose(round.answer)
+ assert.equal(active,'Trist')
+ choose(round.answer)
  await $('lock').onclick()
 }
 assert.equal(answers.size,3);assert(state.closed)
@@ -55,8 +59,9 @@ if(new Date(day).getUTCDay()===5)assert($('results').innerHTML.includes('Monday'
 else assert($('results').innerHTML.includes('tomorrow'))
 await start();assert(state.closed);assert(!$('leader').hidden)
 assert.equal(state.rounds.length,3)
+for(const n of ['Tash','Trist'])assert($('scores').innerHTML.includes(n))
 await assert.rejects(api('finish',{index:3,picks:[{name:'Ben',guess:'Perth'}]}),/changed/)
-assert.equal((await api('backup')).days.at(-1).scores.length,12)
+assert.equal((await api('backup')).days.at(-1).scores.length,18)
 })() `,{...context})}
 const realDate=Date
 let stamp
@@ -76,6 +81,6 @@ global.Date=context.Date=class extends realDate{constructor(...args){super(...(a
  let s=await get({action:'state'})
  assert.equal(s.index,1)
  for(let index=1;index<3;index++)s=await get({action:'finish',day:s.day,rev:s.rev,index,picks:[{name:'Kez',guess:s.locationName}]})
- assert.equal(s.history.length,39)
+ assert.equal(s.history.length,57)
  console.log('Passed test mode, Perth midnight and old leaderboard migration')
 })().catch(e=>{console.error(e);process.exitCode=1})
