@@ -15,9 +15,12 @@ const clean=s=>s.trim().replace(/\s+/g,' ')
 const playerID=s=>clean(s).toLowerCase()
 
 const roster=['Greg','Kez','Ben','Will']
-function choicesFor(day){
- const answer=target(day,'street'),rand=rng('ten-'+day)
- const others=shuffle(places.map(p=>p[0]).filter(n=>n!==answer),rand).slice(0,9)
+function dailyAnswers(day){
+ const first=target(day,'street')
+ return [first,...shuffle(places.map(p=>p[0]).filter(n=>n!==first),rng(day+'-extra')).slice(0,2)]
+}
+function choicesFor(day,i,answer){
+ const others=shuffle(places.map(p=>p[0]).filter(n=>n!==answer),rng('ten-'+day+'-'+i)).slice(0,9)
  return [...others,answer].sort()
 }
 
@@ -33,36 +36,53 @@ export default {async fetch(req,env){
  if(!req.headers.get('Content-Type')?.startsWith('application/json'))return fail('JSON required.',415)
  if(req.headers.get('Origin')&&req.headers.get('Origin')!==new URL(req.url).origin)return fail('Use the game website.',403)
  try{
- const db=env.DB,day=today(),answer=target(day,'street'),b=await req.json()
+ const db=env.DB,day=today(),answers=dailyAnswers(day),b=await req.json()
  await db.prepare('CREATE TABLE IF NOT EXISTS office_days(day TEXT PRIMARY KEY, rev INTEGER, body TEXT)').run()
  const row=await db.prepare('SELECT rev,body FROM office_days WHERE day=?').bind(day).first()
- const rev=row?.rev||0,s=row?JSON.parse(row.body):{closed:false,votes:[],answer}
+ const rev=row?.rev||0,s=row?JSON.parse(row.body):{votes:[],rounds:[],closed:false}
+ // Count a completed game from the old version as today's first round.
+ if(!s.rounds){
+   s.rounds=s.votes.length?[{answer:s.answer,entries:s.votes.slice()}]:[]
+   s.closed=false
+ }
+ const weekday=new Date(day+'T00:00Z').getUTCDay()
+ const weekend=weekday===6||weekday===0
+ const i=s.rounds.length
+ const answer=answers[i]
+ const options=weekend||s.closed?[]:choicesFor(day,i,answer)
  if(b.action==='backup'){
  const rows=(await db.prepare('SELECT day,body FROM office_days ORDER BY day').all()).results
  return reply({days:rows.map(r=>({day:r.day,scores:JSON.parse(r.body).votes.map(({name,points})=>({name,points}))}))})
  }
  if(b.action!=='state'){
- if(b.action!=='finish'||!Array.isArray(b.picks)||b.picks.length>roster.length||![0,1,2].includes(b.stage))return fail('Check the round.')
- if(b.day!==day||b.rev!==rev||s.closed)return fail('This round has changed. Reload to see the latest scores.',409)
- const options=choicesFor(day)
+ if(weekend)return fail('The next game is on Monday.',409)
+ if(b.action!=='finish'||!Array.isArray(b.picks)||!b.picks.length||b.picks.length>roster.length)return fail('Choose a suburb first.')
+ if(b.day!==day||b.rev!==rev||s.closed||b.index!==i)return fail('This round has changed. Reload to continue.',409)
+ const entries=[]
  for(const pick of b.picks){
  const {name,guess}=pick||{}
  if(!roster.includes(name)||!options.includes(guess))return fail('Choose a player and a listed suburb.')
- if(s.votes.some(v=>playerID(v.name)===playerID(name)))return fail('Each player gets one pick.')
- const points=guess===s.answer?[100,75,50][b.stage]:km(guess,s.answer)<=3?10:0
- s.votes.push({name,guess,points,stage:b.stage})
+ if(entries.some(v=>v.name===name))return fail('Each player gets one pick.')
+ const points=guess===answer?100:km(guess,answer)<=3?10:0
+ entries.push({name,guess,points})
  }
- if(!s.votes.length)return fail('Choose a suburb first.')
- s.closed=true
+ s.rounds.push({answer,entries})
+ s.votes.push(...entries)
+ s.closed=s.rounds.length===3
  const result=await db.prepare('INSERT INTO office_days VALUES(?,1,?) ON CONFLICT(day) DO UPDATE SET body=excluded.body, rev=office_days.rev+1 WHERE office_days.rev=?').bind(day,JSON.stringify(s),rev).run()
  if(!result.meta.changes)return fail('Another player submitted. Refresh first.',409)
  }
- const history=[]
+ const next=s.rounds.length
+ const finished=weekend||s.closed
+ const payload={day,rev:rev+Number(b.action!=='state'),roster,weekend,closed:finished,index:next,
+   rounds:finished?s.rounds:[],history:[],options:finished?[]:choicesFor(day,next,answers[next]),locationName:finished?null:answers[next]}
+ if(!finished)return reply(payload)
+ const history=payload.history
  const rows=await db.prepare('SELECT day,body FROM office_days WHERE day>=? AND day<=? ORDER BY day').bind(day.slice(0,4)+'-01-01',day).all()
  for(const r of rows.results){
  const game=JSON.parse(r.body)
  if(game.closed||r.day<day)history.push(...game.votes.map(({name,points})=>({name,points})))
  }
- return reply({day,rev:rev+Number(b.action!=='state'),history,roster,options:choicesFor(day),closed:s.closed,votes:s.closed?s.votes:s.votes.map(({name})=>({name}))})
+ return reply(payload)
  }catch{return fail('Database request failed. Reload to check whether your guess saved.',500)}
 }}

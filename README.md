@@ -1,12 +1,12 @@
 # Suburble
 
-One screen, one daily Perth suburb. Tap a suburb for the highlighted player. Tapping a name lets you edit a pick. Multiple players can choose the same suburb. Skipped players sit out when the group confirms Reveal & score.
+Three different Perth suburbs every Monday to Friday, using Perth time. Each player chooses once from the same ten options per round. Tap a name to edit its pick before moving on. Missing players can skip a round. After the third round the group sees the answers, daily totals and calendar-year leaderboard. Friday's next game is Monday.
 
-Ten choices stay the same for all three views. Everyone shares the current view and its point value (100, 75 or 50). Near misses within roughly 3 km using suburb centre estimates score 10. View availability depends on Google. Unfinished picks stay in the same browser. Confirming saves the whole group in one D1 write. The board starts fresh every January, with prior days retained in office_days.
+Each exact answer scores 100. A near miss within roughly 3 km of the suburb centre scores 10. Unsubmitted picks live in the current browser. Each submitted round is saved to D1 and counts even if the group stops early. A completed game from the previous version counts as the first round on the changeover day. Existing scores are preserved.
 
 ## Test mode
 
-Use the header button or open the game with #test at the end of the URL. Practice uses a different suburb, runs in memory and cannot call the leaderboard API. Exit test to return to the daily game. Google Maps usage still applies during tests.
+Use the header button or append #test to the website address for unlimited three-round games, including weekends. Practice uses different suburbs, runs in memory and never calls the leaderboard API. Google Maps usage still applies.
 
 ## Deployment
 

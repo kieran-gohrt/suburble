@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Suburble • Street View</title>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Suburble | Three weekday rounds</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#1a213b;font:16px/1.45 "Segoe UI",Arial,sans-serif}
 button,input{font:inherit;color:inherit}button{background:transparent;border:0;cursor:pointer;font-weight:650;padding:10px 14px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:15px}
@@ -47,7 +47,16 @@ h1{font-size:32px}h1+p{margin:6px 0 14px}
 #players button:hover,#options button:hover{border-color:#553cef}
 #players button.picked small{color:#087957;font-weight:700}
 #instruction{font-weight:650;font-size:14px;margin:15px 0 8px;color:#29254b}
-#more{font-size:13px;padding:10px;margin:12px 0 7px}
+#lock{margin-top:16px}
+#cover .recap{width:min(100%,535px);text-align:left}
+.recap article{padding:15px 0;border-top:1px solid #ffffff30}
+.recap h2{font-size:clamp(18px,2vw,26px);margin-bottom:6px}
+.recap small{color:#cec8ff;font-weight:700}
+.recap .picks{display:flex;flex-wrap:wrap;gap:5px}
+.recap .picks span{background:#ffffff12;border-radius:7px;padding:5px 8px;font-size:13px}
+.recap .picks .correct{background:#a2f4d2;color:#11283a}
+@media(max-width:740px){#stage.done{height:auto;min-height:210px}#stage.done #cover{position:relative;padding:18px}}
+
 #lock{font-size:15px;padding:13px}#results h1{font-size:34px}
 #scores{max-height:190px}#leader{padding-top:14px}.line{padding:6px 0}
 #skip{margin-top:8px}#street{margin:10px 0;font-size:14px}
@@ -65,18 +74,17 @@ h1{font-size:32px}h1+p{margin:6px 0 14px}
 <div id="cover"><p>Loading Street View…</p></div>
 </section>
 <aside><div id="banner" hidden>Test mode · Scores won’t be saved</div>
-<div id="formbox">
+<div id="formbox" hidden>
 <h1>Which suburb?</h1>
 <p id="subtitle"></p>
 <div id="players" aria-label="Players"></div>
 <p id="instruction" aria-live="polite"></p>
 <div id="options" aria-label="Suburbs"></div>
-<button class="secondary" id="more" disabled></button>
-<button class="primary" id="lock" disabled>Reveal &amp; score</button>
+<button class="primary" id="lock" disabled>Next round</button>
 <p id="notice" role="status"></p>
 </div>
 <div id="results" hidden></div>
-<section id="leader"><div class="rule"><h2><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2q0 7 5 7M18 5h4q0 7-5 7M12 14v6M7 21h10"/></svg>Leaderboard</h2><small><span id="year"></span></small></div><div id="scores"></div></section>
+<section id="leader" hidden><div class="rule"><h2><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2q0 7 5 7M18 5h4q0 7-5 7M12 14v6M7 21h10"/></svg>Leaderboard</h2><small><span id="year"></span></small></div><div id="scores"></div></section>
 <small id="unsaved" hidden>Allow browser storage to save settings and unfinished picks.</small>
 </aside>
 </main>
@@ -125,30 +133,35 @@ let practice=null
 $('mode').textContent=testing?'Exit test':'Test mode'
 $('mode').onclick=()=>{location.hash=testing?'daily':'test'}
 window.addEventListener('hashchange',()=>location.reload())
-show('banner',testing);show('leader',!testing)
+show('banner',testing);show('leader',false)
 function newDemo(){
- const pool=places.map(p=>p[0]).filter(n=>n!==target(today(),'street')&&n!==practice?.answer)
- const seed='demo-'+Math.random(),list=shuffle(pool,rng(seed))
- practice={seed,answer:list[0],options:list.slice(0,10).sort()}
+ const first=target(day,'street')
+ const daily=[first,...shuffle(places.map(p=>p[0]).filter(n=>n!==first),rng(day+'-extra')).slice(0,2)]
+ const seed='demo-'+Math.random()
+ const pool=places.map(p=>p[0]).filter(n=>!daily.includes(n))
+ practice={seed,answers:shuffle(pool,rng(seed)).slice(0,3),rounds:[]}
 }
 function demoState(){
  if(!practice)newDemo()
- return {day,roster:['Greg','Kez','Ben','Will'],votes:[],closed:false,history:[],options:practice.options}
+ const {rounds,answers,seed}=practice,index=rounds.length,locationName=answers[index]
+ const names=places.map(p=>p[0]).filter(n=>n!==locationName)
+ const options=index===3?[]:[locationName,...shuffle(names,rng(seed+index)).slice(0,9)].sort()
+ return {day,index,locationName,roster:['Greg','Kez','Ben','Will'],rounds,closed:index===3,history:[],options}
 }
 function scoreDemo(){
- const [,x,y]=byName(practice.answer)
- const votes=selected().map(({name,guess})=>{
+ const answer=state.locationName
+ const [,x,y]=byName(answer)
+ const entries=selected().map(({name,guess})=>{
  const [,u,v]=byName(guess)
- const points=guess===practice.answer?[100,75,50][stage]:Math.hypot((x-u)*111,(y-v)*94.4)<=3?10:0
+ const points=guess===answer?100:Math.hypot((x-u)*111,(y-v)*94.4)<=3?10:0
  return {name,guess,points}
  })
- return {...state,closed:true,votes}
+ practice.rounds.push({answer,entries})
+ return demoState()
 }
-let state={votes:[],history:[],roster:[],options:[]},stage=0,busy=false,views=[],picks={},active=''
-try{localStorage.removeItem('streetonly-office')}catch{}
-const played=n=>state.votes.some(v=>playerID(v.name)===playerID(n))
-const selected=()=>state.roster.filter(n=>!played(n)&&picks[n]).map(name=>({name,guess:picks[name]}))
-function saveDraft(){if(testing)return;write('draft',{day,stage,picks,seen:views.map(v=>v?.panoId)})}
+let state={index:0,history:[],roster:[],options:[]},busy=false,picks={},active=''
+const selected=()=>state.roster.filter(n=>picks[n]).map(name=>({name,guess:picks[name]}))
+function saveDraft(){if(!testing)write('three-draft',{day,index:state.index,picks})}
 async function api(action,data={}){
  if(testing)throw Error('Test mode cannot access the leaderboard.')
  const r=await fetch('/api/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,day,rev:state.rev,...data})})
@@ -159,54 +172,41 @@ async function api(action,data={}){
 function controls(){
  $('mode').disabled=busy
  const disabled=busy||!loaded||state.closed
- $('more').hidden=stage>=2
- $('more').textContent='Another street for everyone · '+[75,50,50][stage]+' pts'
- $('more').disabled=disabled
- $('lock').disabled=busy||(!loaded&&!state.votes.length)||state.closed||(!selected().length&&!state.votes.length)
- $('subtitle').textContent='Street '+(stage+1)+' of 3 · '+[100,75,50][stage]+' points each'
+ $('lock').disabled=disabled||!selected().length
+ $('lock').textContent=state.index===2?'Show results':'Next round'
+ $('subtitle').textContent='Round '+Math.min(3,state.index+1)+' of 3 · One pick each'
  $('instruction').textContent=active?'Choose a suburb for '+active:'Tap a name to change a pick.'
- $('players').innerHTML=state.roster.map(n=>'<button class="'+(picks[n]?'picked':'')+'" data-name="'+safe(n)+'" aria-pressed="'+(n===active)+'" '+(busy||played(n)?'disabled':'')+'>'+safe(n)+'<small>'+safe(played(n)?'Locked in':picks[n]||'Choose suburb')+'</small></button>').join('')
+ $('players').innerHTML=state.roster.map(n=>'<button class="'+(picks[n]?'picked':'')+'" data-name="'+safe(n)+'" aria-pressed="'+(n===active)+'" '+(disabled?'disabled':'')+'>'+safe(n)+'<small>'+safe(picks[n]||'Choose suburb')+'</small></button>').join('')
  $('options').innerHTML=state.options.map(n=>'<button data-suburb="'+safe(n)+'" aria-pressed="'+(picks[active]===n)+'" '+(disabled||!active?'disabled':'')+'>'+safe(n)+'</button>').join('')
 }
 $('players').onclick=e=>{
  const n=e.target.closest('button')?.dataset.name
- if(!busy&&n&&!played(n)){active=n;controls()}
+ if(!busy&&n){active=n;controls()}
 }
 $('options').onclick=e=>{
  const n=e.target.closest('button')?.dataset.suburb
  if(!active||!n||busy||!loaded||state.closed)return
  picks[active]=n
- active=state.roster.find(x=>!played(x)&&!picks[x])||''
+ active=state.roster.find(x=>!picks[x])||''
  saveDraft();controls()
 }
-$('more').onclick=async()=>{
- if(busy||!loaded||stage>=2)return
- const old=round,angle=heading,id=serial,i=stage+1
- busy=true;controls();$('notice').textContent='Loading another street…'
- try{
- round={answer:old.answer,seed:(testing?practice.seed:slot())+'-view-'+i,index:0}
- await live(round,id)
- if(id!==serial)return
- views[i]=round;stage=i;saveDraft();$('notice').textContent=''
- }catch(e){
- round=old;heading=angle;pano.setPano(old.panoId);resetStreet()
- $('notice').textContent='No other street available. Keep playing this one.'
- }finally{busy=false;controls()}
-}
 $('lock').onclick=()=>{
- if(busy||state.closed||$('lock').disabled)return
- const missing=state.roster.filter(n=>!picks[n]&&!played(n))
- modal('<h2>Reveal the answer?</h2><p>'+safe(missing.length?'No pick for '+missing.join(', ')+'. They will sit out today.':'Everyone has picked.')+(testing?' Test only. No scores will be saved.':' This closes today’s game.')+'</p><button class="primary" id="yes">Reveal &amp; score</button><button class="secondary" id="skip">Go back</button>')
+ if(busy||!loaded||state.closed||$('lock').disabled)return
+ const missing=state.roster.filter(n=>!picks[n])
+ if(!missing.length)return submitRound()
+ modal('<h2>Skip missing players?</h2><p>'+safe(missing.join(', '))+' will sit out this round.</p><button class="primary" id="yes">Continue</button><button class="secondary" id="skip">Go back</button>')
  $('skip').onclick=closeDialog
- $('yes').onclick=async()=>{
- closeDialog();busy=true;controls()
+ $('yes').onclick=()=>{closeDialog();return submitRound()}
+}
+async function submitRound(){
+ if(busy||!loaded||state.closed)return
+ busy=true;controls()
  try{
- if(testing)state=scoreDemo()
- else {state=await api('finish',{stage,picks:selected()});write('draft',null)}
- $('notice').textContent=''
+ const next=testing?scoreDemo():await api('finish',{index:state.index,picks:selected()})
+ if(!testing)write('three-draft',null)
+ await start(next)
  }catch(e){$('notice').textContent=e.message}
- finally{busy=false;refresh()}
- }
+ finally{busy=false;controls()}
 }
 function leaders(){
  let table=new Map(state.roster.map(name=>[playerID(name),{name,score:0}]))
@@ -222,18 +222,33 @@ function leaders(){
  return '<div class="line"><span>'+rank+'</span><strong>'+safe(p.name)+'</strong><b>'+p.score+' pts</b></div>'}).join(''):'<p>Scores appear here after the reveal.</p>'
 }
 function refresh(){
- let s=state
  $('date').textContent=dateText(day)
- show('formbox',!s.closed);show('results',s.closed)
- if(s.closed){
- let name=round.answer
- const best=Math.max(...s.votes.map(v=>v.points))
- const winners=s.votes.filter(v=>v.points===best).map(v=>safe(v.name)).join(' &amp; ')
- $('results').innerHTML='<h1>'+safe(name)+'</h1><p>'+(best?'🏆 Congratulations, '+winners+'!':'No points today.')+'</p><div class="list">'+s.votes.map(v=>'<div class="line"><strong>'+safe(v.name)+'</strong><small>'+safe(v.guess)+'</small><b>'+v.points+' pts</b></div>').join('')+'</div>'+(testing?'<button id="again" class="primary">Another test round</button>':'<p>New suburb tomorrow.</p>')
+ show('formbox',!state.closed);show('results',state.closed);show('leader',state.closed&&!testing)
+ $('stage').classList.toggle('done',state.closed)
+ if(state.closed){
+ const dow=new Date(day+'T00:00Z').getUTCDay()
+ const comeback=[0,5,6].includes(dow)?'Come back Monday.':'Come back tomorrow.'
+ if(state.weekend){
+ $('cover').innerHTML='<h1>See you Monday!</h1><p>Three new suburbs every weekday.</p>'
+ $('results').innerHTML='<h1>Weekend break</h1><p>Test mode is still open.</p>'
+ }else{
+ const totals=new Map()
+ const recap=state.rounds.map(({answer,entries},i)=>{
+ const chips=entries.map(v=>{
+ totals.set(v.name,(totals.get(v.name)||0)+v.points)
+ return '<span class="'+(v.guess===answer?'correct':'')+'">'+safe(v.name)+' · '+safe(v.guess)+' +'+v.points+'</span>'
+ }).join('')
+ return '<article><small>ROUND '+(i+1)+'</small><h2>'+safe(answer)+'</h2><div class="picks">'+chips+'</div></article>'
+ }).join('')
+ $('cover').innerHTML='<div class="recap">'+recap+'</div>'
+ const scores=[...totals].sort((a,b)=>b[1]-a[1]),best=scores[0]?.[1]
+ const winners=scores.filter(r=>r[1]===best).map(r=>safe(r[0])).join(' &amp; ')
+ $('results').innerHTML='<h1>'+(testing?'Test results':'Today’s results')+'</h1><p>'+(best?'🏆 Congratulations, '+winners+'!':'No points this time.')+'</p>'+scores.map(([n,p])=>'<div class="line"><strong>'+safe(n)+'</strong><b>'+p+' pts</b></div>').join('')+(testing?'<button id="again" class="primary">Play another test</button>':'<p style="margin-top:16px">'+comeback+'</p>')
  if(testing)$('again').onclick=()=>{newDemo();start()}
  }
+ if(!testing)leaders()
+ }
  controls()
- leaders()
 }
 
 function failure(msg){
@@ -242,26 +257,27 @@ function failure(msg){
  $('retry').onclick=()=>denied?location.reload():start()
  if($('edit'))$('edit').onclick=settings
 }
-async function start(){
- let id=++serial;day=today();loaded=false;stage=0;views=[];picks={};active=''
- controls()
- try{state=testing?demoState():await api('state');if(state.day!==day)throw Error('Check the date on this computer.')}
- catch(e){failure(e.message);return}
- if(id!==serial)return
- const draft=testing?null:read('draft',null)
- if(!state.closed&&draft?.day===day){
- for(const n of state.roster)if(state.options.includes(draft.picks?.[n])&&!played(n))picks[n]=draft.picks[n]
- if([0,1,2].includes(draft.stage))stage=draft.stage
- views=(draft.seen||[]).slice(0,stage).map(panoId=>({panoId}))
- }
- active=state.roster.find(n=>!played(n)&&!picks[n])||''
- round={index:0,answer:testing?practice.answer:target(day,source),seed:(testing?practice.seed:slot())+(stage?'-view-'+stage:'')}
- $('notice').textContent=''
+async function start(next){
+ const id=++serial
+ day=today();loaded=false;picks={};active=''
  if(pano)pano.setVisible(false)
- show('pano',false)
- show('cover',true);$('cover').innerHTML='<p>Loading Street View…</p>'
+ show('pano',false);show('cover',true);show('formbox',false);show('leader',false);show('results',false)
+ $('cover').innerHTML='<p>Loading…</p>'
+ try{
+ const fresh=next|| (testing?demoState():await api('state'))
+ if(id!==serial)return
+ if(fresh.day!==day||!Number.isInteger(fresh.index))throw Error('Refresh this page to get the current game.')
+ state=fresh
+ }catch(e){failure(e.message);return}
+ const draft=testing?null:read('three-draft',null)
+ if(!state.closed&&draft?.day===day&&draft.index===state.index){
+ for(const n of state.roster)if(state.options.includes(draft.picks?.[n]))picks[n]=draft.picks[n]
+ }
+ active=state.roster.find(n=>!picks[n])||''
+ round={index:state.index,answer:state.locationName,seed:(testing?practice.seed:slot())+'-round-'+state.index}
+ $('notice').textContent=''
  refresh()
- if(state.closed){$('cover').innerHTML='<p>Today’s game is complete. See you tomorrow!</p>';return}
+ if(state.closed)return
  if(!curKey()){
  $('cover').innerHTML='<p>Connect Google Street View to play.</p><button id="init">Connect Street View</button>'
  $('init').onclick=settings
@@ -270,10 +286,10 @@ async function start(){
  try{
  await live(round,id)
  if(id!==serial)return
- views[stage]=round;loaded=true;show('cover',false);refresh()
+ loaded=true;show('cover',false);refresh()
  }catch(e){if(id===serial)failure(e.message||'Street View could not start. Check your connection and try again.')}
 }
-setInterval(()=>{if(day!==today()&&!$('dialog').open&&!busy)start()},3000)
+setInterval(()=>{if(!testing&&day!==today()&&!$('dialog').open&&!busy)start()},3000)
 
 function timeout(p,n,msg){
  let timer;return Promise.race([p,new Promise((_,reject)=>timer=setTimeout(()=>reject(Error(msg)),n))]).finally(()=>clearTimeout(timer))
@@ -316,7 +332,7 @@ async function live(r,id){
  if(id!==serial)throw Error('Cancelled')
  if(candidate.status==='ZERO_RESULTS')continue
  if(candidate.status!=='OK'||!candidate.data?.location?.latLng)throw Error('Street View returned '+candidate.status+'. Check Maps JavaScript API access.')
- if(views.some(v=>v.panoId===candidate.data.location.pano))continue
+
  const point=candidate.data.location.latLng
  const resp=await timeout(new Promise(resolve=>gc.geocode({location:point},(results,status)=>resolve({results,status}))),9000,'Suburb check timed out. Please retry.')
  if(id!==serial)throw Error('Cancelled')
